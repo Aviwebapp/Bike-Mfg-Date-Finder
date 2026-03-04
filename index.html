@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bike Manufacturing Date Finder</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #0b1c1f, #050607);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e6f9f8;
+        padding: 20px;
+    }
+
+    .card {
+        background: #0c0f12;
+        width: 100%;
+        max-width: 520px;
+        border-radius: 18px;
+        padding: 28px 26px 30px;
+        box-shadow:
+            0 0 0 1px rgba(0, 255, 200, 0.08),
+            0 30px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .title {
+        text-align: center;
+        font-size: 1.55rem;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        margin-bottom: 26px;
+        color: #e9ffff;
+    }
+
+    .input-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .input-row input {
+        flex: 1;
+        background: #06090c;
+        border: 1px solid rgba(0, 255, 200, 0.18);
+        border-radius: 12px;
+        padding: 14px 16px;
+        color: #eaffff;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .input-row input::placeholder {
+        color: #6a8f8a;
+    }
+
+    .input-row input:focus {
+        border-color: #1ef0c8;
+        box-shadow: 0 0 0 2px rgba(30, 240, 200, 0.15);
+    }
+
+    .input-row button {
+        background: linear-gradient(135deg, #14f1c4, #00cfa5);
+        border: none;
+        border-radius: 12px;
+        padding: 0 22px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #01201b;
+        transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .input-row button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(20, 241, 196, 0.35);
+        opacity: 0.95;
+    }
+
+    .options {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        color: #bfeeee;
+    }
+
+    .options input[type="checkbox"] {
+        accent-color: #18e8c0;
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
+    .result-card {
+        background: #06090c;
+        border-radius: 14px;
+        padding: 18px 16px;
+        text-align: center;
+        border: 1px solid rgba(0, 255, 200, 0.15);
+        margin-bottom: 14px;
+    }
+
+    .result-label {
+        font-size: 0.8rem;
+        letter-spacing: 0.8px;
+        color: #7fd8cb;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+    }
+
+    .result-value {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: #1ef0c8;
+        min-height: 1.6em;
+    }
+
+    .copy-btn {
+        width: 100%;
+        background: transparent;
+        border: 1px solid rgba(0, 255, 200, 0.3);
+        color: #bff7ee;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .copy-btn:hover {
+        background: rgba(0, 255, 200, 0.08);
+        box-shadow: 0 0 0 2px rgba(0, 255, 200, 0.12);
+        color: #eaffff;
+    }
+
+    @media (max-width: 480px) {
+        .input-row {
+            flex-direction: column;
+        }
+
+        .input-row button {
+            width: 100%;
+            padding: 12px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="title">Bike Manufacturing Date Finder</div>
+
+    <div class="input-row">
+        <input
+            type="text"
+            id="vinInput"
+            placeholder="Enter VIN / Chassis Number"
+            autocomplete="off"
+        >
+        <button onclick="calculateDate()">Check</button>
+    </div>
+
+    <div class="options">
+        <input type="checkbox" id="bajajCheck">
+        <label for="bajajCheck">Bajaj Company</label>
+    </div>
+
+    <div class="result-card">
+        <div class="result-label">Manufacturing Date</div>
+        <div class="result-value" id="result">—</div>
+    </div>
+
+    <button class="copy-btn" onclick="copyResult()">Copy to Clipboard</button>
+</div>
+
+<script>
+    const yearMap = {
+        A: 2010, B: 2011, C: 2012, D: 2013, E: 2014, F: 2015,
+        G: 2016, H: 2017, J: 2018, K: 2019, L: 2020, M: 2021,
+        N: 2022, P: 2023, R: 2024, S: 2025, T: 2026,
+        V: 2027, W: 2028, X: 2029
+    };
+
+    const normalMonthMap = {
+        A: "01", B: "02", C: "03", D: "04", E: "05", F: "06",
+        G: "07", H: "08", J: "09", K: "10", L: "11", M: "12"
+    };
+
+    const bajajMonthMap = {
+        A: "04", B: "05", C: "06", D: "07", E: "08", F: "09",
+        G: "10", H: "11", J: "12", K: "01", L: "02", M: "03"
+    };
+
+    function calculateDate() {
+        const vin = document.getElementById("vinInput").value.trim().toUpperCase();
+        const resultEl = document.getElementById("result");
+        const isBajaj = document.getElementById("bajajCheck").checked;
+
+        if (vin.length < 12) {
+            resultEl.textContent = "Invalid VIN Number";
+            return;
+        }
+
+        const yearCode = vin.charAt(9);
+        const monthCode = vin.charAt(11);
+
+        const year = yearMap[yearCode];
+        const monthMap = isBajaj ? bajajMonthMap : normalMonthMap;
+        const month = monthMap[monthCode];
+
+        if (!year || !month) {
+            resultEl.textContent = "Invalid VIN Number";
+            return;
+        }
+
+        resultEl.textContent = `${month}-${year}`;
+    }
+
+    function copyResult() {
+        const text = document.getElementById("result").textContent;
+        if (text && text !== "—" && text !== "Invalid VIN Number") {
+            navigator.clipboard.writeText(text);
+        }
+    }
+
+    // Press Enter to calculate
+    document.getElementById("vinInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            calculateDate();
+        }
+    });
+
+    // Auto-refresh result when Bajaj checkbox changes
+    document.getElementById("bajajCheck").addEventListener("change", function () {
+        const vin = document.getElementById("vinInput").value.trim();
+        if (vin.length >= 12) {
+            calculateDate();
+        }
+    });
+</script>
+
+</body>
+</html>
